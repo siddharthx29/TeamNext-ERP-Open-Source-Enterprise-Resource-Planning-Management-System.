@@ -49,12 +49,11 @@
     <!-- Main Content -->
     <div class="main-wrapper">
         <!-- Reusable Top Navigation Bar -->
-        {% include "components/topbar.html" with page_title="Leaves Management" action_label="+ Apply Leave" action_onclick="document.getElementById('l-type') ? document.getElementById('l-type').focus() : null" %}
+        {% include "components/topbar.html" with page_title="Leaves Management" action_label="+ Apply Leave" action_onclick="focusApplyLeave()" %}
 
         <main class="content-area">
-            {% if not is_admin %}
             <!-- Apply Leave Panel -->
-            <div class="panel">
+            <div class="panel" id="applyLeavePanel">
                 <div class="panel-header">
                     <span class="panel-title">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -91,13 +90,15 @@
                         <label>Reason for Absence</label>
                         <textarea id="l-reason" rows="2" placeholder="Brief reason for your leave request..."></textarea>
                     </div>
-                    <button class="btn btn-primary" onclick="applyLeave()" style="display: inline-flex; align-items: center; gap: 6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>Submit Leave Request</span>
-                    </button>
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <button type="button" id="applyLeaveBtn" class="btn btn-primary" onclick="applyLeave()" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Submit Leave Request</span>
+                        </button>
+                        <span id="leaveStatus" style="font-size: 12px; font-weight: 500;"></span>
+                    </div>
                 </div>
             </div>
-            {% endif %}
 
             <!-- Leave History / Approval Panel -->
             <div class="panel">
@@ -156,13 +157,40 @@
     </div>
 
     <script>
+        function focusApplyLeave() {
+            const panel = document.getElementById('applyLeavePanel');
+            const select = document.getElementById('l-type');
+            if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (select) setTimeout(() => select.focus(), 200);
+        }
+
         async function applyLeave() {
             const type = document.getElementById('l-type').value;
             const start = document.getElementById('l-start').value;
             const end = document.getElementById('l-end').value;
-            const reason = document.getElementById('l-reason').value;
+            const reason = document.getElementById('l-reason').value.trim();
+            const btn = document.getElementById('applyLeaveBtn');
+            const statusEl = document.getElementById('leaveStatus');
 
-            if (!start || !end || !reason) return alert("Please fill all required fields");
+            const setStatus = (msg, isError) => {
+                if (!statusEl) return;
+                statusEl.textContent = msg;
+                statusEl.style.color = isError ? 'var(--danger-red, #ef4444)' : 'var(--success-green, #10b981)';
+            };
+
+            if (!start || !end || !reason) {
+                setStatus('Please fill in start date, end date, and reason.', true);
+                alert("Please fill all required fields");
+                return;
+            }
+            if (end < start) {
+                setStatus('End date cannot be earlier than start date.', true);
+                alert("End date cannot be earlier than start date.");
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            setStatus('Submitting leave request...', false);
 
             try {
                 const res = await fetch('/api/leaves/apply/', {
@@ -171,14 +199,20 @@
                     body: JSON.stringify({ type, start_date: start, end_date: end, reason })
                 });
                 const d = await res.json();
-                if (d.status === 'ok') {
+                if (res.ok && d.status === 'ok') {
+                    setStatus('Leave request submitted successfully!', false);
                     alert('Leave request submitted successfully!');
                     location.reload();
                 } else {
-                    alert('Error: ' + d.message);
+                    const errMsg = d.message || 'Unable to submit leave request.';
+                    setStatus(errMsg, true);
+                    alert('Error: ' + errMsg);
                 }
             } catch (e) {
+                setStatus('Request failed. Please try again.', true);
                 alert('Request failed. Please try again.');
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 

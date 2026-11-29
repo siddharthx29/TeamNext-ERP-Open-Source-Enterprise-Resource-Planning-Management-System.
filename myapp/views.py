@@ -1372,9 +1372,9 @@ def leaves_page(request):
 
     email = request.session.get("otp_email")
 
-    emp = Employee.objects.filter(email=email).first()
+    emp = Employee.objects.filter(email__iexact=email).first()
 
-    co = Company.objects.filter(email=email).first()
+    co = Company.objects.filter(email__iexact=email).first()
 
     is_admin = (co is not None)
 
@@ -1395,6 +1395,14 @@ def leaves_page(request):
     resolved = []
 
     for l in leaves_qs.order_by('-created_at'):
+        raw_reason = l.reason or ''
+        leave_type = 'Vacation'
+        display_reason = raw_reason
+        if raw_reason.startswith('[') and '] ' in raw_reason:
+            prefix, rest = raw_reason[1:].split('] ', 1)
+            if prefix:
+                leave_type = prefix
+                display_reason = rest
 
         resolved.append({
 
@@ -1404,13 +1412,13 @@ def leaves_page(request):
 
             'employee_email': l.employee.email,
 
-            'leave_type': 'Vacation',
+            'leave_type': leave_type,
 
             'start_date': l.start_date,
 
             'end_date': l.end_date,
 
-            'reason': l.reason,
+            'reason': display_reason,
 
             'status': l.status.capitalize()
 
@@ -1446,9 +1454,14 @@ def api_apply_leave(request):
         if not emp:
             return JsonResponse({"status": "error", "message": "Employee not found"}, status=404)
 
-        reason_val = data.get("reason") or "Personal Leave"
+        leave_type = (data.get("type") or "").strip()
+        reason_val = (data.get("reason") or "Personal Leave").strip()
+        if leave_type and not reason_val.startswith(f"[{leave_type}]"):
+            reason_val = f"[{leave_type}] {reason_val}"
         start_val = data.get("start_date") or datetime.now().date()
         end_val = data.get("end_date") or datetime.now().date()
+        if str(end_val) < str(start_val):
+            return JsonResponse({"status": "error", "message": "End date cannot be earlier than start date"}, status=400)
 
         leave = LeaveRequest.objects.create(
             employee=emp,
@@ -2889,7 +2902,10 @@ def email_page(request):
 
     email = request.session.get('otp_email')
 
-    inbox = EmailMessage.objects.filter(recipient_email__iexact=email, is_draft=False).order_by('-timestamp')
+    inbox = EmailMessage.objects.filter(
+        Q(recipient_email__iexact=email) | Q(recipient_email__iexact='welcome@teamnexterp.com'),
+        is_draft=False
+    ).order_by('-timestamp')
 
     sent = EmailMessage.objects.filter(sender_email__iexact=email, is_draft=False, is_sent=True).order_by('-timestamp')
 
@@ -2915,25 +2931,108 @@ def email_page(request):
 
     })
 
+def _sync_imap_inbox(target_email):
+    """Best-effort IMAP inbox sync when IMAP_HOST and credentials are configured."""
+    import imaplib
+    import email as py_email
+    from email.header import decode_header
+
+    imap_host = os.environ.get("IMAP_HOST", "").strip()
+    imap_user = (os.environ.get("IMAP_USER") or os.environ.get("EMAIL_HOST_USER") or "").strip()
+    imap_pass = os.environ.get("IMAP_PASSWORD") or os.environ.get("EMAIL_HOST_PASSWORD") or ""
+    imap_port = int(os.environ.get("IMAP_PORT", 993))
+
+    if not (imap_host and imap_user and imap_pass and target_email):
+        return 0
+
+    def _decode_hdr(val):
+        if not val:
+            return ""
+        parts = []
+        for chunk, enc in decode_header(val):
+            if isinstance(chunk, bytes):
+                parts.append(chunk.decode(enc or "utf-8", errors="replace"))
+            else:
+                parts.append(str(chunk))
+        return "".join(parts)
+
+    imported = 0
+    try:
+        mail = imaplib.IMAP4_SSL(imap_host, imap_port, timeout=5)
+        mail.login(imap_user, imap_pass)
+        mail.select("INBOX")
+        status, data = mail.search(None, "ALL")
+        if status == "OK" and data and data[0]:
+            msg_ids = data[0].split()[-15:]
+            for mid in reversed(msg_ids):
+                st, msg_data = mail.fetch(mid, "(RFC822)")
+                if st != "OK" or not msg_data or not msg_data[0]:
+                    continue
+                raw = msg_data[0][1]
+                if not isinstance(raw, bytes):
+                    continue
+                parsed = py_email.message_from_bytes(raw)
+                from_addr = py_email.utils.parseaddr(_decode_hdr(parsed.get("From", "")))[1].lower() or "unknown@external"
+                subj = _decode_hdr(parsed.get("Subject", "")) or "(No Subject)"
+                body = ""
+                if parsed.is_multipart():
+                    for part in parsed.walk():
+                        if part.get_content_type() == "text/plain" and "attachment" not in str(part.get("Content-Disposition", "")).lower():
+                            payload_bytes = part.get_payload(decode=True)
+                            if payload_bytes:
+                                body = payload_bytes.decode(part.get_content_charset() or "utf-8", errors="replace")
+                                break
+                else:
+                    payload_bytes = parsed.get_payload(decode=True)
+                    if payload_bytes:
+                        body = payload_bytes.decode(parsed.get_content_charset() or "utf-8", errors="replace")
+
+                body = (body or "").strip()
+                if not EmailMessage.objects.filter(
+                    sender_email__iexact=from_addr,
+                    recipient_email__iexact=target_email,
+                    subject=subj,
+                    body=body,
+                ).exists():
+                    EmailMessage.objects.create(
+                        sender_email=from_addr,
+                        recipient_email=target_email.lower(),
+                        subject=subj,
+                        body=body,
+                        is_draft=False,
+                        is_sent=False,
+                    )
+                    imported += 1
+        mail.logout()
+    except Exception as e:
+        print(f"IMAP sync skipped/failed: {e}")
+    return imported
+
+
 @csrf_exempt
 def api_fetch_emails(request):
-    # NOTE: IMAP fetching is disabled on Render (outbound TCP connections are blocked on the free plan).
-    # Emails sent via the platform are stored in the database and returned here instead.
     if not request.session.get("verified"):
         return JsonResponse({"status": "error", "message": "Unauthorized"}, status=403)
 
     try:
-        email_addr = request.session.get('otp_email')
+        email_addr = (request.session.get('otp_email') or '').strip().lower()
+        if email_addr:
+            _sync_imap_inbox(email_addr)
+        _sync_imap_inbox('welcome@teamnexterp.com')
+
         inbox = EmailMessage.objects.filter(
-            recipient_email__iexact=email_addr, is_draft=False
-        ).order_by('-timestamp')[:20]
+            Q(recipient_email__iexact=email_addr) | Q(recipient_email__iexact='welcome@teamnexterp.com'),
+            is_draft=False
+        ).order_by('-timestamp')[:30]
 
         real_emails = [
             {
+                'id': e.id,
                 'from': e.sender_email,
                 'subject': e.subject,
                 'body': e.body,
-                'time': int(e.timestamp.timestamp()) if e.timestamp else 0
+                'time': int(e.timestamp.timestamp()) if e.timestamp else 0,
+                'time_str': e.timestamp.strftime('%b %d, %H:%M') if e.timestamp else ''
             }
             for e in inbox
         ]
@@ -3283,11 +3382,34 @@ def receive_email(request):
 
     try:
         payload = parse_request_data(request)
+        # Support Brevo inbound parse wrapper (`items: [...]`) as well as flat JSON/form payloads
+        if isinstance(payload.get('items'), list) and payload['items']:
+            payload = payload['items'][0]
+
         session_email = (request.session.get('otp_email') or '').strip().lower()
-        recipient_email = (payload.get('to') or payload.get('recipient') or payload.get('recipient_email') or session_email).strip().lower()
-        sender_email = (payload.get('from') or payload.get('sender') or payload.get('sender_email') or 'external@example.com').strip().lower()
-        subject = (payload.get('subject') or '(No Subject)').strip()
-        body = (payload.get('body') or payload.get('message') or payload.get('text') or '').strip()
+
+        raw_to = payload.get('to') or payload.get('recipient') or payload.get('recipient_email')
+        if isinstance(raw_to, list) and raw_to:
+            first_to = raw_to[0]
+            raw_to = first_to.get('email') if isinstance(first_to, dict) else str(first_to)
+        elif isinstance(raw_to, dict):
+            raw_to = raw_to.get('email')
+        recipient_email = (str(raw_to or session_email or 'welcome@teamnexterp.com')).strip().lower()
+
+        raw_from = payload.get('from') or payload.get('sender') or payload.get('sender_email')
+        if isinstance(raw_from, dict):
+            raw_from = raw_from.get('email')
+        sender_email = (str(raw_from or 'welcome@teamnexterp.com')).strip().lower()
+
+        subject = (str(payload.get('subject') or '(No Subject)')).strip()
+        body = (str(
+            payload.get('body')
+            or payload.get('message')
+            or payload.get('text')
+            or payload.get('ExtractedMarkdownMessage')
+            or payload.get('RawHtmlBody')
+            or ''
+        )).strip()
 
         if not recipient_email:
             return JsonResponse({'status': 'error', 'message': 'Recipient email is required'}, status=400)
@@ -3298,8 +3420,20 @@ def receive_email(request):
             subject=subject,
             body=body,
             is_draft=False,
-            is_sent=True
+            is_sent=False
         )
+
+        # Notify recipient in-app if they have an employee/company account
+        recipient_emp = get_user_employee(recipient_email)
+        if recipient_emp:
+            create_notification_for_users(
+                recipients=[recipient_emp],
+                notification_type='EMAIL_RECEIVED',
+                title=f"New Email from {sender_email}",
+                message=subject[:80],
+                link="/email-page/",
+                related_object_id=str(msg.id)
+            )
 
         return JsonResponse({
             'status': 'ok',

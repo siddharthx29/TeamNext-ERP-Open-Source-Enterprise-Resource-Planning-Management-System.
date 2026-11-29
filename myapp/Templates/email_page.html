@@ -240,11 +240,16 @@
                     <div>
                         <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">To receive emails from external parties into this inbox:</div>
                         <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 13px;">
-                            <span>Send to: <strong style="color: var(--primary-accent); font-family: monospace; font-size: 13px; background: rgba(37,99,235,0.08); padding: 2px 8px; border-radius: 4px;" id="inboundRecipientAddr">{{ email|default:"nsb566@gmail.com" }}</strong> <button type="button" class="btn btn-ghost btn-sm" onclick="copyInboxEmail()" style="font-size: 11px; padding: 2px 6px;"><svg class="ui-icon"><use href="/static/myapp/images/ui-icons.svg#copy"></use></svg> Copy</button></span>
+                            <span>Send to: <strong style="color: var(--primary-accent); font-family: monospace; font-size: 13px; background: rgba(37,99,235,0.08); padding: 2px 8px; border-radius: 4px;" id="inboundRecipientAddr">welcome@teamnexterp.com</strong> <button type="button" class="btn btn-ghost btn-sm" onclick="copyInboxEmail()" style="font-size: 11px; padding: 2px 6px;"><svg class="ui-icon"><use href="/static/myapp/images/ui-icons.svg#copy"></use></svg> Copy</button></span>
                             <span>Subject: <strong style="color: var(--text-primary);">Any subject of their choice</strong></span>
                         </div>
                     </div>
-                    <div id="copyNotice" style="font-size: 11px; color: var(--success-green); font-weight: 600;"></div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="testInboundBtn" class="btn btn-primary btn-sm" onclick="sendTestInboundEmail()">Simulate Inbound Email</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="openSpecsModal()">Webhook API Specs</button>
+                        <span id="testInboundStatus" style="font-size: 11.5px; font-weight: 600;"></span>
+                        <span id="copyNotice" style="font-size: 11px; color: var(--success-green); font-weight: 600;"></span>
+                    </div>
                 </div>
             </div>
 
@@ -364,7 +369,8 @@
                     Email content...
                 </div>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer" style="display: flex; justify-content: space-between; gap: 8px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="replyToModalEmail()">Reply</button>
                 <button type="button" class="btn btn-ghost" onclick="closeModal()">Close</button>
             </div>
         </div>
@@ -407,8 +413,8 @@
                     <pre id="curlCommandText" style="background: #0f172a; color: #38bdf8; padding: 12px; border-radius: 6px; font-size: 11px; overflow-x: auto; margin-top: 4px; white-space: pre-wrap; line-height: 1.5;">curl -X POST http://127.0.0.1:8000/api/email/receive/ \
   -H "Content-Type: application/json" \
   -d '{
-    "to": "{{ email|default:'user@teamnext.internal' }}",
-    "from": "external-partner@example.com",
+    "to": "welcome@teamnexterp.com",
+    "from": "welcome@teamnexterp.com",
     "subject": "Test Inbound Dispatch",
     "body": "Hello from external email! TeamNext ERP inbound receiver confirmed."
   }'</pre>
@@ -457,8 +463,8 @@
 
         function copyCurlExample() {
             const host = window.location.origin || 'http://127.0.0.1:8000';
-            const targetEmail = userEmail || 'your-account@teamnext.internal';
-            const curlCmd = `curl -X POST ${host}/api/email/receive/ \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "to": "${targetEmail}",\n    "from": "external-partner@example.com",\n    "subject": "Test Inbound Dispatch",\n    "body": "Hello from external email! TeamNext ERP inbound receiver confirmed."\n  }'`;
+            const targetEmail = 'welcome@teamnexterp.com';
+            const curlCmd = `curl -X POST ${host}/api/email/receive/ \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "to": "${targetEmail}",\n    "from": "welcome@teamnexterp.com",\n    "subject": "Test Inbound Dispatch",\n    "body": "Hello from external email! TeamNext ERP inbound receiver confirmed."\n  }'`;
 
             navigator.clipboard.writeText(curlCmd).then(() => {
                 alert('cURL command copied to clipboard!');
@@ -484,7 +490,7 @@
         async function sendTestInboundEmail() {
             const btn = document.getElementById('testInboundBtn');
             const stat = document.getElementById('testInboundStatus');
-            const targetTo = userEmail || 'admin@teamnext.internal';
+            const targetTo = 'welcome@teamnexterp.com';
 
             if (btn) btn.disabled = true;
             if (stat) {
@@ -495,7 +501,7 @@
             try {
                 const payload = {
                     to: targetTo,
-                    from: 'system-inbound@teamnext.internal',
+                    from: 'welcome@teamnexterp.com',
                     subject: 'Welcome to TeamNext ERP Mailbox (Inbound Verified)',
                     body: `Hello!\n\nThis confirms that incoming mail delivery is successfully configured for ${targetTo}.\n\nWhen external email webhooks or internal team members send emails to this address, they will immediately appear in your Inbox Feed.\n\nVerified at: ${new Date().toLocaleString()}`
                 };
@@ -590,16 +596,20 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             updateInboxCount();
-            try {
-                const res = await fetch('/api/email/fetch/');
-                const data = await res.json();
-                if (data.status === 'ok' && data.emails && data.emails.length > 0) {
-                    renderInboxCards(data.emails);
-                }
-            } catch (e) {
-                console.error(e);
-            }
+            await manualRefreshInbox(false);
+            setInterval(() => manualRefreshInbox(false), 30000);
         });
+
+        function replyToModalEmail() {
+            const from = (document.getElementById('modalFrom').innerText || '').replace(/^To:\s*/i, '').trim();
+            const subj = (document.getElementById('modalSubject').innerText || '').trim();
+            const body = (document.getElementById('modalBody').innerText || '').trim();
+            closeModal();
+            if (from && from.includes('@')) document.getElementById('to').value = from;
+            document.getElementById('subject').value = subj.startsWith('Re:') ? subj : `Re: ${subj}`;
+            document.getElementById('body').value = `\n\n--- Original Message ---\nFrom: ${from}\n${body}`;
+            openComposeModal();
+        }
 
         function escapeHtml(text) {
             if (!text) return '';

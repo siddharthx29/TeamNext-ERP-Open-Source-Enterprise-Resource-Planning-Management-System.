@@ -27,7 +27,7 @@ def send_brevo_email(to_emails, subject, html_content, plain_text=None):
         raise Exception("No valid recipient emails provided")
 
     api_key = os.environ.get("BREVO_API_KEY")
-    from_email = os.environ.get("DEFAULT_FROM_EMAIL") or getattr(settings, "DEFAULT_FROM_EMAIL", "otp@teamnexterp.com") or "otp@teamnexterp.com"
+    from_email = os.environ.get("DEFAULT_FROM_EMAIL") or getattr(settings, "DEFAULT_FROM_EMAIL", "welcome@teamnexterp.com") or "welcome@teamnexterp.com"
     from_name = os.environ.get("DEFAULT_FROM_NAME", "TeamNext ERP")
 
     # If Brevo API key is available, use Brevo HTTP API
