@@ -5,10 +5,10 @@
 <head>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-JETS327R52"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-JETS327R52');
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-JETS327R52');
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,18 +21,17 @@
         /* ═══════════════════════════════════════════════════════════════════════
            TeamNext ERP Communication Module — Subtle Glassmorphism Layer
            ═══════════════════════════════════════════════════════════════════════ */
-        .chat-layout {
-            display: grid;
-            grid-template-columns: 290px 1fr;
-            height: calc(100vh - 52px - 60px);
-            background: rgba(255, 255, 255, 0.82);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: var(--radius-lg);
-            border: 1px solid rgba(226, 232, 240, 0.85);
-            overflow: hidden;
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
-            position: relative;
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        height: calc(100vh - 52px - 60px);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        overflow: hidden;
+        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+        position: relative;
         }
 
         .chat-sidebar {
@@ -139,7 +138,7 @@
             border-radius: 10px;
             font-size: 13px;
             line-height: 1.45;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
             word-wrap: break-word;
         }
 
@@ -273,7 +272,7 @@
             overflow: hidden;
             max-width: 320px;
             cursor: pointer;
-            border: 1px solid rgba(0,0,0,0.08);
+            border: 1px solid rgba(0, 0, 0, 0.08);
         }
 
         .media-img-preview {
@@ -292,7 +291,7 @@
             max-width: 100%;
             max-height: 250px;
             border-radius: 8px;
-            border: 1px solid rgba(0,0,0,0.08);
+            border: 1px solid rgba(0, 0, 0, 0.08);
             outline: none;
         }
 
@@ -507,16 +506,18 @@
             max-height: 75vh;
             object-fit: contain;
             border-radius: 8px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
         }
 
         @media (max-width: 768px) {
             .chat-layout {
                 grid-template-columns: 1fr;
             }
+
             .chat-sidebar {
                 display: none;
             }
+
             .chat-sidebar.mobile-open {
                 display: flex;
                 position: absolute;
@@ -543,7 +544,7 @@
     <!-- Main Content -->
     <div class="main-wrapper">
         <!-- Reusable Top Navigation Bar -->
-        {% include "components/topbar.html" with page_title="Communication" action_label="+ New Channel" action_onclick="document.getElementById('projectSelect') ? document.getElementById('projectSelect').focus() : null" %}
+        {% include "components/topbar.html" with page_title="Communication" action_label="+ New Channel" action_onclick="window.location.href='/projects-page/'" %}
 
         <main class="content-area">
             <div class="chat-layout">
@@ -555,32 +556,39 @@
                     </div>
                     <div class="channel-list" id="channelListContainer">
                         {% for p in projects_data %}
-                        <div class="channel-item {% if forloop.first %}active{% endif %}" 
-                             data-id="{{ p.id }}" 
-                             data-name="{{ p.name|escapejs }}"
-                             data-locked="{{ p.is_locked|yesno:'true,false' }}"
-                             data-unlocked="{{ p.is_unlocked|yesno:'true,false' }}"
-                             onclick="selectChannel('{{ p.id }}', '{{ p.name|escapejs }}', {{ p.is_locked|yesno:'true,false' }}, {{ p.is_unlocked|yesno:'true,false' }}, this)">
+                        <div class="channel-item {% if forloop.first %}active{% endif %}" data-id="{{ p.id }}"
+                            data-name="{{ p.name|escapejs }}" data-locked="{{ p.is_locked|yesno:'true,false' }}"
+                            data-unlocked="{{ p.is_unlocked|yesno:'true,false' }}"
+                            onclick="selectChannel('{{ p.id }}', '{{ p.name|escapejs }}', {{ p.is_locked|yesno:'true,false' }}, {{ p.is_unlocked|yesno:'true,false' }}, this)">
                             <div class="channel-item-left">
                                 <span style="font-weight: 500;"># {{ p.name }}</span>
                             </div>
                             <div class="channel-item-right">
                                 {% if p.is_locked %}
-                                    {% if p.is_unlocked %}
-                                        <span class="channel-lock-icon unlocked" title="Unlocked in this session">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
-                                        </span>
-                                    {% else %}
-                                        <span class="channel-lock-icon locked" title="Channel Locked">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                                        </span>
-                                    {% endif %}
+                                {% if p.is_unlocked %}
+                                <span class="channel-lock-icon unlocked" title="Unlocked in this session">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                                    </svg>
+                                </span>
+                                {% else %}
+                                <span class="channel-lock-icon locked" title="Channel Locked">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </span>
+                                {% endif %}
                                 {% endif %}
                                 <span class="badge badge-gray">{{ p.department_name }}</span>
                             </div>
                         </div>
                         {% empty %}
-                        <div style="font-size: 11px; color: var(--text-muted); padding: 12px;">No channels available</div>
+                        <div style="font-size: 11px; color: var(--text-muted); padding: 12px;">No channels available
+                        </div>
                         {% endfor %}
                     </div>
                 </div>
@@ -591,18 +599,27 @@
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span id="channelTitle" style="font-size: 14px; font-weight: 600; color: var(--text-primary);">
-                                        # {% if projects_data.0 %}{{ projects_data.0.name }}{% else %}No Channel Selected{% endif %}
+                                    <span id="channelTitle"
+                                        style="font-size: 14px; font-weight: 600; color: var(--text-primary);">
+                                        # {% if projects_data.0 %}{{ projects_data.0.name }}{% else %}No Channel
+                                        Selected{% endif %}
                                     </span>
                                     <span id="headerLockBadge" style="display: none;"></span>
                                 </div>
-                                <div style="font-size: 11px; color: var(--text-muted);">Real-time encrypted team messaging & media storage</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">Real-time encrypted team
+                                    messaging & media storage</div>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px;">
                             {% if is_admin %}
-                            <button id="adminLockBtn" class="btn btn-secondary" style="font-size: 11px; padding: 4px 10px; display: flex; align-items: center; gap: 5px;" onclick="openLockSettingsModal()">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <button id="adminLockBtn" class="btn btn-secondary"
+                                style="font-size: 11px; padding: 4px 10px; display: flex; align-items: center; gap: 5px;"
+                                onclick="openLockSettingsModal()">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
                                 Lock Settings
                             </button>
                             {% endif %}
@@ -619,18 +636,30 @@
                     <div class="chat-input-bar-container" id="chatInputContainer">
                         <div id="attachmentPreviewArea" class="attachment-preview-area" style="display: none;"></div>
                         <div class="chat-input-bar">
-                            <input type="file" id="mediaFileInput" multiple style="display: none;" onchange="handleFilesSelected(this.files)" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip">
-                            
-                            <button type="button" class="btn-icon-chat" id="attachBtn" title="Attach file or media" onclick="document.getElementById('mediaFileInput').click()">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                            <input type="file" id="mediaFileInput" multiple style="display: none;"
+                                onchange="handleFilesSelected(this.files)"
+                                accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip">
+
+                            <button type="button" class="btn-icon-chat" id="attachBtn" title="Attach file or media"
+                                onclick="document.getElementById('mediaFileInput').click()">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48">
+                                    </path>
                                 </svg>
                             </button>
 
-                            <input id="chatInput" type="text" placeholder="Send a message or media to this channel..." autocomplete="off">
-                            <button id="sendChatBtn" class="btn btn-primary" style="display: flex; align-items: center; gap: 6px;">
+                            <input id="chatInput" type="text" placeholder="Send a message or media to this channel..."
+                                autocomplete="off">
+                            <button id="sendChatBtn" class="btn btn-primary"
+                                style="display: flex; align-items: center; gap: 6px;">
                                 <span>Send</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -644,33 +673,45 @@
         <div class="glass-modal-card">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <div style="width: 32px; height: 32px; border-radius: 6px; background: var(--warning-bg); color: var(--warning-amber); display: flex; align-items: center; justify-content: center;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <div
+                        style="width: 32px; height: 32px; border-radius: 6px; background: var(--warning-bg); color: var(--warning-amber); display: flex; align-items: center; justify-content: center;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
                     </div>
                     <div>
                         <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Channel Locked</h4>
-                        <div id="unlockChannelSubtitle" style="font-size: 11px; color: var(--text-muted);">Enter 4-character hex passcode</div>
+                        <div id="unlockChannelSubtitle" style="font-size: 11px; color: var(--text-muted);">Enter
+                            4-character hex passcode</div>
                     </div>
                 </div>
-                <button type="button" class="btn-icon-chat" style="width: 28px; height: 28px; border: none;" onclick="closeUnlockModal()">✕</button>
+                <button type="button" class="btn-icon-chat" style="width: 28px; height: 28px; border: none;"
+                    onclick="closeUnlockModal()">✕</button>
             </div>
 
             <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.4;">
-                This communication channel is protected. Please enter the 4-character passcode (0-9, A-F) to unlock it for your current session.
+                This communication channel is protected. Please enter the 4-character passcode (0-9, A-F) to unlock it
+                for your current session.
             </div>
 
             <div class="passcode-input-container">
-                <input type="text" maxlength="1" class="passcode-digit-input" id="hexDigit0" autofocus autocomplete="off">
+                <input type="text" maxlength="1" class="passcode-digit-input" id="hexDigit0" autofocus
+                    autocomplete="off">
                 <input type="text" maxlength="1" class="passcode-digit-input" id="hexDigit1" autocomplete="off">
                 <input type="text" maxlength="1" class="passcode-digit-input" id="hexDigit2" autocomplete="off">
                 <input type="text" maxlength="1" class="passcode-digit-input" id="hexDigit3" autocomplete="off">
             </div>
 
-            <div id="unlockErrorMsg" style="display: none; font-size: 11px; color: var(--danger-red); margin-bottom: 14px; text-align: center;"></div>
+            <div id="unlockErrorMsg"
+                style="display: none; font-size: 11px; color: var(--danger-red); margin-bottom: 14px; text-align: center;">
+            </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 8px;">
                 <button type="button" class="btn btn-secondary" onclick="closeUnlockModal()">Cancel</button>
-                <button type="button" class="btn btn-primary" id="submitUnlockBtn" onclick="submitPasscodeUnlock()">Unlock Channel</button>
+                <button type="button" class="btn btn-primary" id="submitUnlockBtn"
+                    onclick="submitPasscodeUnlock()">Unlock Channel</button>
             </div>
         </div>
     </div>
@@ -680,19 +721,30 @@
         <div class="glass-modal-card">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <div style="width: 32px; height: 32px; border-radius: 6px; background: var(--primary-accent-light); color: var(--primary-accent); display: flex; align-items: center; justify-content: center;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <div
+                        style="width: 32px; height: 32px; border-radius: 6px; background: var(--primary-accent-light); color: var(--primary-accent); display: flex; align-items: center; justify-content: center;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
                     </div>
                     <div>
-                        <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Channel Lock Settings</h4>
-                        <div id="settingsChannelName" style="font-size: 11px; color: var(--text-muted);">Manage channel access control</div>
+                        <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Channel Lock Settings
+                        </h4>
+                        <div id="settingsChannelName" style="font-size: 11px; color: var(--text-muted);">Manage channel
+                            access control</div>
                     </div>
                 </div>
-                <button type="button" class="btn-icon-chat" style="width: 28px; height: 28px; border: none;" onclick="closeLockSettingsModal()">✕</button>
+                <button type="button" class="btn-icon-chat" style="width: 28px; height: 28px; border: none;"
+                    onclick="closeLockSettingsModal()">✕</button>
             </div>
 
             <div style="margin-bottom: 16px;">
-                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                <label
+                    style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
                     <input type="checkbox" id="enableLockCheckbox" onchange="toggleLockInputs(this.checked)">
                     <span>Enable Channel Lock Protection</span>
                 </label>
@@ -702,15 +754,19 @@
                 <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">
                     Set or change the 4-character hexadecimal passcode (0-9, A-F):
                 </div>
-                <input type="text" id="adminPasscodeInput" maxlength="4" placeholder="e.g. A3F9" style="width: 100%; padding: 8px 12px; font-family: monospace; font-size: 15px; font-weight: 700; text-transform: uppercase; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); text-align: center; letter-spacing: 4px;">
-                <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Passcode is securely hashed with PBKDF2/SHA256 before storage.</div>
+                <input type="text" id="adminPasscodeInput" maxlength="4" placeholder="e.g. A3F9"
+                    style="width: 100%; padding: 8px 12px; font-family: monospace; font-size: 15px; font-weight: 700; text-transform: uppercase; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); text-align: center; letter-spacing: 4px;">
+                <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Passcode is securely hashed
+                    with PBKDF2/SHA256 before storage.</div>
             </div>
 
-            <div id="lockSettingsErrorMsg" style="display: none; font-size: 11px; color: var(--danger-red); margin-bottom: 12px;"></div>
+            <div id="lockSettingsErrorMsg"
+                style="display: none; font-size: 11px; color: var(--danger-red); margin-bottom: 12px;"></div>
 
             <div style="display: flex; justify-content: flex-end; gap: 8px;">
                 <button type="button" class="btn btn-secondary" onclick="closeLockSettingsModal()">Cancel</button>
-                <button type="button" class="btn btn-primary" id="saveLockSettingsBtn" onclick="saveChannelLockSettings()">Save Settings</button>
+                <button type="button" class="btn btn-primary" id="saveLockSettingsBtn"
+                    onclick="saveChannelLockSettings()">Save Settings</button>
             </div>
         </div>
     </div>
@@ -720,7 +776,8 @@
         <div class="lightbox-card">
             <img id="lightboxImg" class="lightbox-img" src="" alt="Preview">
             <div style="display: flex; gap: 10px;">
-                <a id="lightboxDownloadBtn" href="#" class="btn btn-primary" download style="font-size: 12px; padding: 6px 14px;">Download Full Image</a>
+                <a id="lightboxDownloadBtn" href="#" class="btn btn-primary" download
+                    style="font-size: 12px; padding: 6px 14px;">Download Full Image</a>
                 <button type="button" class="btn btn-secondary" onclick="closeLightbox(null, true)">Close</button>
             </div>
         </div>
@@ -729,8 +786,8 @@
     <script>
         let currentProjectId = '{% if projects_data.0 %}{{ projects_data.0.id }}{% endif %}';
         let currentProjectName = '{% if projects_data.0 %}{{ projects_data.0.name|escapejs }}{% endif %}';
-        let currentProjectIsLocked = {% if projects_data.0.is_locked %}true{% else %}false{% endif %};
-        let currentProjectIsUnlocked = {% if projects_data.0.is_unlocked %}true{% else %}false{% endif %};
+        let currentProjectIsLocked = {% if projects_data.0.is_locked %}true{% else %} false{% endif %};
+        let currentProjectIsUnlocked = {% if projects_data.0.is_unlocked %}true{% else %} false{% endif %};
 
         const chatArea = document.getElementById('chatArea');
         const chatInput = document.getElementById('chatInput');
@@ -738,7 +795,7 @@
         const channelTitle = document.getElementById('channelTitle');
         const headerLockBadge = document.getElementById('headerLockBadge');
         const currentUserEmail = "{{ email|default:'' }}".toLowerCase();
-        
+
         let pendingFiles = [];
         let pollingInterval = null;
 
@@ -1087,7 +1144,7 @@
                 if (data.status === 'ok') {
                     currentProjectIsUnlocked = true;
                     closeUnlockModal();
-                    
+
                     // Update active channel item lock icon in sidebar
                     const activeElem = document.querySelector(`.channel-item[data-id="${currentProjectId}"]`);
                     if (activeElem) {
@@ -1176,14 +1233,14 @@
                         currentProjectIsUnlocked = true;
                     }
                     closeLockSettingsModal();
-                    
+
                     // Reload channel list metadata or update active DOM item
                     const activeElem = document.querySelector(`.channel-item[data-id="${currentProjectId}"]`);
                     if (activeElem) {
                         activeElem.setAttribute('data-locked', data.is_locked ? 'true' : 'false');
                         const rightContainer = activeElem.querySelector('.channel-item-right');
                         let lockIcon = activeElem.querySelector('.channel-lock-icon');
-                        
+
                         if (data.is_locked) {
                             if (!lockIcon) {
                                 lockIcon = document.createElement('span');

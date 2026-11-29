@@ -381,6 +381,7 @@
             </div>
 
             <form class="compose-body" id="emailForm">
+                {% csrf_token %}
                 <div class="form-group">
                     <label for="to">To:</label>
                     <input type="email" id="to" placeholder="recipient@example.com" required>
@@ -422,6 +423,7 @@
         }
 
         function openEmail(subject, sender, content, time) {
+            currentEmail = { subject, sender, content, time };
             document.getElementById('emailHeader').innerHTML = `
                 <h3>${subject}</h3>
                 <div class="email-meta">
@@ -439,8 +441,8 @@
                 </div>
                 <div style="line-height: 1.6; white-space: pre-wrap;">${content}</div>
                 <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e1e5e9;">
-                    <button class="btn btn-primary" style="margin-right: 10px;">Reply</button>
-                    <button class="btn btn-secondary">Forward</button>
+                    <button type="button" class="btn btn-primary" style="margin-right: 10px;" onclick="replyToEmail()">Reply</button>
+                    <button type="button" class="btn btn-secondary" onclick="forwardEmail()">Forward</button>
                 </div>
             `;
 
@@ -448,11 +450,27 @@
             event.currentTarget.classList.remove('unread');
         }
 
+        function replyToEmail() {
+            if (!currentEmail) return;
+            showComposeModal();
+            document.getElementById('to').value = currentEmail.sender || '';
+            document.getElementById('subject').value = currentEmail.subject.startsWith('Re:') ? currentEmail.subject : `Re: ${currentEmail.subject}`;
+            document.getElementById('message').value = `\n\n--- Original Message ---\nFrom: ${currentEmail.sender}\n${currentEmail.content}`;
+        }
+
+        function forwardEmail() {
+            if (!currentEmail) return;
+            showComposeModal();
+            document.getElementById('to').value = '';
+            document.getElementById('subject').value = currentEmail.subject.startsWith('Fwd:') ? currentEmail.subject : `Fwd: ${currentEmail.subject}`;
+            document.getElementById('message').value = `\n\n--- Forwarded Message ---\nFrom: ${currentEmail.sender}\n${currentEmail.content}`;
+        }
+
         async function sendEmail() {
             const to = document.getElementById('to').value;
             const cc = document.getElementById('cc').value;
             const subject = document.getElementById('subject').value;
-            const message = document.getElementById('message').value;
+            const message = document.getElementById('body') ? document.getElementById('body').value : document.getElementById('message').value;
 
             if (!to || !subject || !message) {
                 alert('Please fill in all required fields');
@@ -460,17 +478,20 @@
             }
 
             try {
+                const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+                const headers = { 'Content-Type': 'application/json' };
+                if (csrfInput && csrfInput.value) {
+                    headers['X-CSRFToken'] = csrfInput.value;
+                }
 
-                const response = await fetch('/send-email/', {
+                const response = await fetch('/dashboard/send-email/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]').value
-                    },
+                    headers: headers,
                     body: JSON.stringify({
                         to: to,
                         cc: cc,
                         subject: subject,
+                        body: message,
                         message: message
                     })
                 });

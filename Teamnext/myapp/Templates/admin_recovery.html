@@ -283,8 +283,7 @@
 
                 <div class="stat-card {% if soft_deleted_count > 0 %}info{% else %}success{% endif %}">
                     <span class="stat-label">Recoverable Entities</span>
-                    <div class="stat-value" style="color: var(--primary);" id="statSoftDeletedCount">{{
-                        soft_deleted_count }}</div>
+                    <div class="stat-value" style="color: var(--primary);" id="statSoftDeletedCount">{{ soft_deleted_count }}</div>
                     <span class="stat-desc">Soft-deleted items ready for instant restoration</span>
                 </div>
             </div>
@@ -375,8 +374,7 @@
                                     <td><span class="badge badge-info">{{ b.backup_type|title }}</span></td>
                                     <td>{{ b.engine }}</td>
                                     <td>{{ b.size_bytes|filesizeformat }}</td>
-                                    <td style="font-family: monospace; color: var(--text-muted);">{{
-                                        b.sha256_hash|slice:":12" }}...</td>
+                                    <td style="font-family: monospace; color: var(--text-muted);">{{ b.sha256_hash|slice:":12" }}...</td>
                                     <td>
                                         {% if b.status == 'verified' %}
                                         <span class="badge badge-success">Verified & Intact</span>

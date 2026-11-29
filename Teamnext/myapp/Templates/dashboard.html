@@ -448,6 +448,9 @@
         function closeQuickActionModal() {
             document.getElementById('quickActionModal').classList.remove('active');
         }
+        document.getElementById('quickActionModal')?.addEventListener('click', function (e) {
+            if (e.target === this) closeQuickActionModal();
+        });
     </script>
 </body>
 
