@@ -13,7 +13,7 @@ services:
     plan: starter
     rootDir: Teamnext
     buildCommand: "bash ./build.sh"
-    startCommand: "bash ./deploy.sh && gunicorn project.wsgi:application"
+    startCommand: "bash ./deploy.sh && gunicorn project.wsgi:application --timeout 120"
     envVars:
       - key: DJANGO_ENV
         value: production

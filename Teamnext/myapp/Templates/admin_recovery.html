@@ -551,6 +551,15 @@
             if (btnElement) btnElement.classList.add('active');
         }
 
+        async function parseJsonResponse(resp) {
+            const text = await resp.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error(`Server returned HTTP ${resp.status} (non-JSON response). Please check server logs or retry.`);
+            }
+        }
+
         async function triggerBackup(backupType) {
             const btn = document.getElementById('btnTriggerBackup');
             const originalText = btn.innerHTML;
@@ -566,7 +575,7 @@
                     },
                     body: JSON.stringify({ type: backupType })
                 });
-                const data = await resp.json();
+                const data = await parseJsonResponse(resp);
                 if (data.status === 'ok') {
                     showToast(data.message, 'success');
                     setTimeout(() => window.location.reload(), 1000);
@@ -595,7 +604,7 @@
                         'X-CSRFToken': getCookie('csrftoken')
                     }
                 });
-                const data = await resp.json();
+                const data = await parseJsonResponse(resp);
                 if (data.status === 'ok') {
                     alert(data.message + '\n\n' + (data.output || ''));
                     window.location.reload();
@@ -615,7 +624,7 @@
             if (btn) btn.disabled = true;
             try {
                 const resp = await fetch('/api/health/db/');
-                const data = await resp.json();
+                const data = await parseJsonResponse(resp);
                 const latency = data.database ? data.database.latency_ms : 'N/A';
                 const engine = data.database ? data.database.engine : 'N/A';
                 const tier = data.persistence ? data.persistence.tier : 'N/A';
@@ -654,7 +663,7 @@
                     },
                     body: JSON.stringify({ backup_id: backupId, filename: filename })
                 });
-                const data = await resp.json();
+                const data = await parseJsonResponse(resp);
                 if (data.status === 'ok') {
                     alert('✔ DATABASE RESTORATION SUCCEEDED!\n\n' + data.message);
                     window.location.reload();
@@ -680,7 +689,7 @@
                     },
                     body: JSON.stringify({ type: entityType, id: entityId })
                 });
-                const data = await resp.json();
+                const data = await parseJsonResponse(resp);
                 if (data.status === 'ok') {
                     showToast(data.message, 'success');
                     const row = document.getElementById(`row-${entityType}-${entityId}`);

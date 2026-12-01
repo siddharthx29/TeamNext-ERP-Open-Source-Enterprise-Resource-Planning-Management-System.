@@ -80,6 +80,19 @@ class Command(BaseCommand):
         backup_basename = f"teamnext_backup_{backup_type}_{engine_short}_{now_str}.json.gz"
         backup_path = target_dir / backup_basename
 
+        # Mark stale in_progress records (e.g. from killed workers) as failed
+        try:
+            stale_cutoff = timezone.now() - timedelta(minutes=2)
+            DatabaseBackupRecord.objects.filter(
+                status='in_progress',
+                created_at__lt=stale_cutoff
+            ).update(
+                status='failed',
+                verification_notes='Timed out or interrupted before completion.'
+            )
+        except Exception:
+            pass
+
         # Create record in DB
         db_record = None
         try:
@@ -97,27 +110,17 @@ class Command(BaseCommand):
         # 2. Dump application data to compressed JSON archive
         self.stdout.write(f"Exporting ERP relational data into compressed archive: {backup_path.name}...")
         try:
-            # We dump using Django's dumpdata to preserve all model data with foreign-key natural keys
-            raw_json_path = target_dir / f"temp_{now_str}.json"
-            with open(raw_json_path, 'w', encoding='utf-8') as f:
+            # Stream compact JSON directly into gzip (avoids slow indent/temp-file I/O and
+            # skips auth.Permission which is auto-created by migrate and slow over remote Postgres)
+            with gzip.open(backup_path, 'wt', encoding='utf-8', compresslevel=6) as gz_out:
                 call_command(
                     'dumpdata',
                     'myapp',
                     'auth.Group',
-                    'auth.Permission',
-                    indent=2,
                     natural_foreign=True,
                     natural_primary=True,
-                    stdout=f
+                    stdout=gz_out
                 )
-
-            # Compress to gzip
-            with open(raw_json_path, 'rb') as f_in:
-                with gzip.open(backup_path, 'wb', compresslevel=9) as f_out:
-                    shutil.copyfileobj(f_in, f_out)
-
-            if raw_json_path.exists():
-                raw_json_path.unlink()
 
             # If SQLite, also create a direct binary point-in-time snapshot
             if engine_short == 'sqlite3':
