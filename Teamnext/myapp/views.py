@@ -12,7 +12,7 @@ from datetime import timedelta, datetime
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.conf import settings
-from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse, FileResponse
+from django.http import JsonResponse, HttpResponseBadRequest, HttpResponse, FileResponse, Http404
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.db import models, transaction
@@ -2903,7 +2903,7 @@ def email_page(request):
     email = request.session.get('otp_email')
 
     inbox = EmailMessage.objects.filter(
-        Q(recipient_email__iexact=email) | Q(recipient_email__iexact='welcome@teamnexterp.com'),
+        Q(recipient_email__iexact=email) | Q(recipient_email__iexact='welcome@teamnexterp.com') | Q(subject__icontains=':teamnext'),
         is_draft=False
     ).order_by('-timestamp')
 
@@ -3021,7 +3021,7 @@ def api_fetch_emails(request):
         _sync_imap_inbox('welcome@teamnexterp.com')
 
         inbox = EmailMessage.objects.filter(
-            Q(recipient_email__iexact=email_addr) | Q(recipient_email__iexact='welcome@teamnexterp.com'),
+            Q(recipient_email__iexact=email_addr) | Q(recipient_email__iexact='welcome@teamnexterp.com') | Q(subject__icontains=':teamnext'),
             is_draft=False
         ).order_by('-timestamp')[:30]
 
@@ -6344,20 +6344,25 @@ def api_admin_download_backup(request, filename):
     clean_filename = os.path.basename(filename)
     base_dir = Path(settings.BACKUP_DIR)
     target = None
-    for p in base_dir.rglob(clean_filename):
-        if p.is_file():
-            target = p
-            break
+    if base_dir.exists():
+        for p in base_dir.rglob(clean_filename):
+            if p.is_file():
+                target = p
+                break
 
     if not target or not target.exists():
-        # Also check database_migration_backup directory
+        rec = DatabaseBackupRecord.objects.filter(filename=clean_filename).first()
+        if rec and rec.filepath and Path(rec.filepath).is_file():
+            target = Path(rec.filepath)
+
+    if not target or not target.exists():
         alt_target = settings.BASE_DIR.parent / 'database_migration_backup' / clean_filename
-        if alt_target.exists():
+        if alt_target.is_file():
             target = alt_target
         else:
-            raise Http404(f"Backup file '{clean_filename}' not found.")
+            messages.error(request, f"Backup archive '{clean_filename}' is not present on local disk. Click 'Create Backup Now' to generate a fresh downloadable snapshot.")
+            return redirect("admin_recovery_page")
 
-    from django.http import FileResponse
     return FileResponse(open(target, 'rb'), as_attachment=True, filename=clean_filename)
 
 
