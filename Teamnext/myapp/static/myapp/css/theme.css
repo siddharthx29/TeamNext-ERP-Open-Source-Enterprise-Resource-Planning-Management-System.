@@ -1854,3 +1854,271 @@ body.auth-layout {
   stroke-linejoin: round;
 }
 .ui-icon-lg { width: 1.35em; height: 1.35em; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TeamNext ERP — Glassmorphism & Interactive Menu Zoom-In Enhancement
+   ═══════════════════════════════════════════════════════════════════════ */
+
+body.app-layout {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.11) 0%, transparent 40%),
+    radial-gradient(circle at 74% 85%, rgba(139, 92, 246, 0.09) 0%, transparent 44%),
+    var(--page-bg);
+  background-attachment: fixed;
+}
+
+[data-theme="dark"] body.app-layout {
+  background:
+    radial-gradient(circle at 16% 14%, rgba(37, 99, 235, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.15) 0%, transparent 42%),
+    radial-gradient(circle at 70% 84%, rgba(139, 92, 246, 0.14) 0%, transparent 45%),
+    var(--page-bg);
+  background-attachment: fixed;
+}
+
+.main-wrapper, .main-area {
+  background: transparent;
+}
+
+/* Frosted Glass Sidebar */
+.sidebar {
+  background: linear-gradient(180deg, rgba(11, 17, 30, 0.88) 0%, rgba(15, 23, 42, 0.82) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 4px 0 30px rgba(2, 6, 23, 0.22);
+}
+
+.user-block {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-block:hover {
+  transform: scale(1.025);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(96, 165, 250, 0.38);
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Sidebar Menu Items: Glassmorphism + Smooth Zoom-In on Hover/Toggle */
+.nav-item {
+  border: 1px solid transparent;
+  transform-origin: left center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.nav-item:hover,
+.nav-item:focus-visible {
+  transform: scale(1.045) translateX(3px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 20px -6px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  z-index: 2;
+}
+
+.nav-item:hover .nav-icon,
+.nav-item:focus-visible .nav-icon {
+  transform: scale(1.12);
+  stroke: #93C5FD;
+}
+
+.nav-item:active {
+  transform: scale(0.985);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(59, 130, 246, 0.16));
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border-color: rgba(96, 165, 250, 0.42);
+  box-shadow: 0 8px 22px -6px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.nav-item.active:hover {
+  transform: scale(1.045) translateX(3px);
+  border-color: rgba(147, 197, 253, 0.6);
+}
+
+.nav-item.logout-item:hover {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.26), rgba(239, 68, 68, 0.1));
+  border-color: rgba(248, 113, 113, 0.4);
+  box-shadow: 0 8px 20px -6px rgba(239, 68, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Frosted Glass Topbar */
+.topbar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 20px -8px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(15, 23, 42, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+/* Frosted Glass Panels, Stat Cards & Modals */
+.panel,
+.stat-card,
+.modal-card {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="dark"] .panel,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .modal-card {
+  background: rgba(19, 29, 49, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.panel-header {
+  background: rgba(255, 255, 255, 0.42);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+[data-theme="dark"] .panel-header {
+  background: rgba(15, 23, 42, 0.42);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px) scale(1.015);
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: 0 16px 34px -12px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.quick-action-link,
+.task-item {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 232, 240, 0.75);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] .quick-action-link,
+[data-theme="dark"] .task-item {
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.quick-action-link:hover {
+  transform: scale(1.02);
+  background: rgba(239, 246, 255, 0.85);
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.22);
+}
+
+[data-theme="dark"] .quick-action-link:hover {
+  background: rgba(37, 99, 235, 0.18);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+/* Notification Dropdown Glassmorphism */
+#topbarNotifPanel {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.22) !important;
+}
+
+[data-theme="dark"] #topbarNotifPanel {
+  background: rgba(15, 23, 42, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Interactive Buttons & Toggles: Glassmorphism + Zoom-In */
+.btn,
+.notif-btn,
+.view-btn,
+.tab-btn,
+.tab {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn:hover,
+.notif-btn:hover,
+.view-btn:hover,
+.tab-btn:hover {
+  transform: translateY(-1px) scale(1.035);
+}
+
+.btn:active,
+.notif-btn:active,
+.view-btn:active,
+.tab-btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.94), rgba(59, 130, 246, 0.86));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(147, 197, 253, 0.38);
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 10px 24px -4px rgba(37, 99, 235, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-ghost,
+.notif-btn {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(203, 213, 225, 0.7);
+}
+
+[data-theme="dark"] .btn-ghost,
+[data-theme="dark"] .notif-btn {
+  background: rgba(30, 41, 59, 0.58);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+.btn-ghost:hover,
+.notif-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.22);
+}
+
+[data-theme="dark"] .btn-ghost:hover,
+[data-theme="dark"] .notif-btn:hover {
+  background: rgba(51, 65, 85, 0.78);
+  border-color: rgba(96, 165, 250, 0.45);
+}
+
+/* Modal Backdrop & Zoom-In Entrance */
+.modal-backdrop {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.modal-backdrop .modal-card {
+  transform: scale(0.94);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-backdrop.active .modal-card {
+  transform: scale(1);
+}
