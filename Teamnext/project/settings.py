@@ -249,8 +249,8 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-# Static asset performance & caching (1 year for immutable assets)
-WHITENOISE_MAX_AGE = 31536000 if not DEBUG else 0
+# Static asset performance & caching (5 min for unhashed static files)
+WHITENOISE_MAX_AGE = 300 if not DEBUG else 0
 
 # ============================================================
 # Session settings for enterprise reliability & security
